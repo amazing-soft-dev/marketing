@@ -8,12 +8,14 @@ Run this work in `amazing-soft-dev/marketing`, locally at `E:\1.workspace\1Mine\
 
 - The agent finds official channel URLs. Scripts collect and calculate. You interpret stored facts.
 - Use web search to find a company's official website and social URLs, partner names, event names, and bot or Mini App URLs.
+- Use web search and fetch for section 15 Result: online research about how the company gets marketing value. Save each source with `save_evidence` as `webres_<slug>`, then cite that `evidence_id`.
 - After the URLs are registered, collect Telegram, website, Kick, YouTube, Instagram, TikTok, and public bot or Mini App pages only through `competitor-intel` MCP tools.
 - X is the exception: browse the official X profile and recent public posts, save only visible facts with `save_evidence`, then analyze that stored record.
-- Search snippets may not supply views, followers, growth, revenue, or FTD.
+- Search snippets may not supply Telegram, website, Kick, YouTube, or X views, followers, growth, reactions, or forwards.
+- Result may include third-party hooks, deposit, funding, founder, and influencer claims when each claim cites saved `webres_*` evidence.
 - If an X number is not visible on the page, store null and the reason. Do not guess.
 - Do not use web search, browsing, or Project Library notes as a substitute for Telegram, website, Kick, or YouTube collectors.
-- Do not take views, reactions, forwards, followers, growth, revenue, or FTD from search snippets.
+- Do not take collector metrics such as views, reactions, forwards, followers, or growth from search snippets.
 - Do not write, edit, or generate collector code.
 - Do not invent views, reactions, forwards, growth, revenue, or FTD.
 - If a tool fails, record the failure reason. Do not fill the gap.
@@ -26,7 +28,7 @@ Run this work in `amazing-soft-dev/marketing`, locally at `E:\1.workspace\1Mine\
 
 ## Allowed tools
 
-- Web search and fetch, to discover official website and social URLs, and to browse official X pages
+- Web search and fetch, to discover official website and social URLs, browse official X pages, and research Result marketing value
 - `registry_add_competitor`
 - `registry_list_competitors`
 - `collect_telegram_channel`
@@ -68,9 +70,10 @@ Run this work in `amazing-soft-dev/marketing`, locally at `E:\1.workspace\1Mine\
 9. Call `extract_offers` and `compute_channel_metrics` on collected channel evidence and saved X evidence.
 10. Call `get_evidence` for top posts. For each top post whose `media_type` is `photo`, `video`, `gif`, or `album`, call `collect_post_media` with `asset=thumbnail`. Classify from the stored caption plus thumbnail as promo, proof, gameplay, community, or other. If the hook is still unknown, the post is high-signal, and `media_type` is `video`, call `collect_post_media` with `asset=video`. Use `collect_post_media` for X only when a stored preview or video URL exists. If the video is missing, record the reason. Do not guess.
 11. Run a discovery pass for extra channels, bots, Mini Apps, Discord, streamers, partners, and event names. Register any new official URL.
-12. Call `build_competitor_report`.
-13. Add interpretation sentences that cite `evidence_id`. Fill the 15 sections, including Result. Record channels that were searched and not found, and collectors that failed.
-14. Call `validate_report`. If it fails, fix only the cited sentences and validate again.
+12. Research the company online for Result. Save each web source with `save_evidence` as `webres_<slug>`.
+13. Call `build_competitor_report`.
+14. Add interpretation sentences that cite `evidence_id`. Fill sections 1-14 from collector evidence. Write Result from saved online research about marketing value. Record channels that were searched and not found, and collectors that failed.
+15. Call `validate_report`. If it fails, fix only the cited sentences and validate again.
 
 ## Skills
 

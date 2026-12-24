@@ -53,6 +53,47 @@ def test_T19_validate_report_rejects_unknown_evidence(store, tmp_path: Path):
     assert any(item.startswith("unknown_evidence:") for item in result["data"]["failures"])
 
 
+def test_T84_validate_report_accepts_result_number_cited_to_web_research(store, tmp_path: Path):
+    call_tool(
+        "save_evidence",
+        {
+            "evidence_id": "webres_duel_btcgosu",
+            "payload": {
+                "kind": "web_research",
+                "source_url": "https://www.btcgosu.com/new-bitcoin-casinos/",
+                "data": {"claim": "deposits", "value": 125},
+            },
+        },
+    )
+    report = tmp_path / "result.md"
+    report.write_text(
+        "# Report\n\n## 15. Result\n\nIt reached 125 in deposits. evidence_id=webres_duel_btcgosu\n",
+        encoding="utf-8",
+    )
+    result = validate_report(str(report))
+    assert_envelope(result)
+    assert result["ok"] is True
+
+
+def test_T85_validate_report_rejects_uncited_result_number(store, tmp_path: Path):
+    report = tmp_path / "uncited-result.md"
+    report.write_text("# Report\n\n## 15. Result\n\nIt reached 125 in deposits.\n", encoding="utf-8")
+    result = validate_report(str(report))
+    assert result["ok"] is False
+    assert any(item.startswith("uncited_number:") for item in result["data"]["failures"])
+
+
+def test_T86_validate_report_rejects_result_number_citing_missing_web_source(store, tmp_path: Path):
+    report = tmp_path / "missing-web.md"
+    report.write_text(
+        "# Report\n\n## 15. Result\n\nIt reached 125 in deposits. evidence_id=webres_missing_source\n",
+        encoding="utf-8",
+    )
+    result = validate_report(str(report))
+    assert result["ok"] is False
+    assert any(item.startswith("unknown_evidence:") for item in result["data"]["failures"])
+
+
 def test_T20_validate_report_missing_path(store):
     result = validate_report("E:/missing/report.md")
     assert_envelope(result)

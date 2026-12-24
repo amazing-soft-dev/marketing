@@ -1,6 +1,8 @@
 import ast
 from pathlib import Path
 
+import pytest
+
 from intel.tools import TOOLS
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -61,6 +63,59 @@ def test_T82_docs_use_x_browse_and_save_without_collector():
     assert "collect_x_account" not in collect
     assert "save_evidence" in collect
     assert "collect_telegram_bot" in agents
+
+
+def test_T87_docs_require_saved_web_research_for_result():
+    paths = [
+        ROOT / "AGENTS.md",
+        ROOT / ".cursor" / "skills" / "write-report" / "SKILL.md",
+        ROOT / "skills" / "write-report.md",
+    ]
+    for path in paths:
+        text = path.read_text(encoding="utf-8")
+        lowered = text.lower()
+        assert "online research" in lowered or "web search" in lowered
+        assert "save_evidence" in text
+        assert "evidence_id" in text
+        assert "result" in lowered
+
+
+def test_T88_user_level_cursor_skills_match_repo_research_skills():
+    user_root = Path.home() / ".cursor" / "skills"
+    pairs = [
+        (ROOT / ".cursor" / "skills" / "research-lead" / "SKILL.md", user_root / "research-lead" / "SKILL.md"),
+        (ROOT / ".cursor" / "skills" / "collect-competitor" / "SKILL.md", user_root / "collect-competitor" / "SKILL.md"),
+        (ROOT / ".cursor" / "skills" / "analyze-channel" / "SKILL.md", user_root / "analyze-channel" / "SKILL.md"),
+        (ROOT / ".cursor" / "skills" / "write-report" / "SKILL.md", user_root / "write-report" / "SKILL.md"),
+        (ROOT / "skills" / "collect-competitor.md", user_root / "research-lead" / "collect-competitor.md"),
+        (ROOT / "skills" / "analyze-channel.md", user_root / "research-lead" / "analyze-channel.md"),
+        (ROOT / "skills" / "write-report.md", user_root / "research-lead" / "write-report.md"),
+    ]
+    missing = [str(user_path) for _, user_path in pairs if not user_path.exists()]
+    if missing:
+        pytest.skip("user-level Cursor skills are not installed on this machine")
+    for repo_path, user_path in pairs:
+        user_text = user_path.read_text(encoding="utf-8")
+        assert "collect_x_account" not in user_text
+        if "write-report" in user_path.name:
+            assert "online research" in user_text.lower()
+            assert "save_evidence" in user_text
+        if "collect-competitor" in user_path.name or user_path.name == "SKILL.md" and "research-lead" in str(user_path):
+            assert "collect_telegram_bot" in user_text
+        assert repo_path.read_text(encoding="utf-8") == user_text
+
+
+def test_T89_mcp_tool_names_still_match_dispatch_table():
+    source = (ROOT / "mcp" / "server.py").read_text(encoding="utf-8")
+    tree = ast.parse(source)
+    mcp_names = {
+        node.name
+        for node in tree.body
+        if isinstance(node, ast.FunctionDef) and node.name != "_dump"
+    }
+    assert mcp_names == set(TOOLS)
+    assert "collect_telegram_bot" in mcp_names
+    assert "collect_x_account" not in mcp_names
 
 
 def test_T48_mcp_tool_names_match_dispatch_table():

@@ -11,9 +11,11 @@ Use this skill for competitor research in `amazing-soft-dev/marketing` or the lo
 
 - The agent finds official channel URLs. Scripts collect and calculate. Interpret stored facts.
 - Use web search to find a company's official website and social URLs, partner names, event names, and bot or Mini App URLs.
+- Use web search and fetch for Result online research. Save each source with `save_evidence` as `webres_<slug>`, then cite that `evidence_id`.
 - After the URLs are registered, use `competitor-intel` MCP tools for Telegram, website, Kick, YouTube, Instagram, TikTok, and public bot or Mini App collection.
 - For X, browse official pages, save visible facts with `save_evidence`, then analyze that stored record.
-- Search snippets may not supply views, followers, growth, revenue, or FTD.
+- Search snippets may not supply collector metrics such as views, followers, or growth.
+- Result may include third-party deposit, funding, and marketing claims when each claim cites saved web evidence.
 - Do not write or edit collector code.
 - Do not invent views, reactions, forwards, growth, revenue, or FTD.
 - If a tool fails, record the failure reason. Do not fill the gap.
@@ -37,12 +39,12 @@ Use this skill for competitor research in `amazing-soft-dev/marketing` or the lo
 2. If Telegram returns `private_or_not_member`, stop and ask the human to join. Do not join in code.
 3. If step 2 finds a new Telegram channel or group, stop again and ask the human to join before collecting it.
 4. For each collected channel `evidence_id`, follow the `analyze-channel` skill.
-5. Follow the `write-report` skill.
+5. Research the company online for Result, save each source with `save_evidence`, then follow the `write-report` skill.
 6. Stop after a validated 15-section sales-signal report with a Result section. Do not write a campaign plan.
 
 ## Allowed tools
 
-- Web search and fetch, to discover official website and social URLs, and to browse official X pages
+- Web search and fetch, to discover official website and social URLs, browse official X pages, and research Result marketing value
 - `registry_add_competitor`
 - `registry_list_competitors`
 - `collect_telegram_channel`

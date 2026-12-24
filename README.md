@@ -30,9 +30,13 @@ python scripts/telegram_login.py
 
 ## MCP
 
-`competitor-intel` is a local stdio server. Register it once in the global Cursor MCP file `C:\Users\Pirate\.cursor\mcp.json`. Copy `mcp/cursor-global.example.json` into that file, then reload Cursor. Do not register a second copy in this workspace. Two copies make Cursor load the same server twice.
+`competitor-intel` is a local stdio server. This server has no account sign-in and no website login.
 
-This server has no account sign-in and no website login. Never call `mcp_auth`. If Cursor shows Sign in or Skip, tool discovery failed. Skip is not a declined login. Reload the global MCP instead of signing in.
+Local Cursor and self-hosted workers load it from the global Cursor MCP file `C:\Users\Pirate\.cursor\mcp.json`. Copy `mcp/cursor-global.example.json` into that file, then reload Cursor. Do not register a second copy in this workspace. Two copies make Cursor load the same server twice.
+
+Hosted Cloud Agents do not read `C:\Users\Pirate\.cursor\mcp.json`. A check of that C-drive file does not prove a hosted cloud agent can see the tools. Add the stdio server in the Cloud Agents MCP dropdown from `mcp/cursor-cloud.example.json`. That example uses `python3` and repo-relative `mcp/server.py`. Telegram collection that needs this machine's sessions should run on a local or self-hosted agent.
+
+Never call `mcp_auth`. If Cursor shows Sign in or Skip, tool discovery failed. Skip is not a declined login. Reload the MCP that this surface actually uses instead of signing in.
 
 ```text
 python -u mcp/server.py

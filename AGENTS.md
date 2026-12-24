@@ -20,8 +20,10 @@ Run this work in `amazing-soft-dev/marketing`, locally at `E:\1.workspace\1Mine\
 - Do not invent views, reactions, forwards, growth, revenue, or FTD.
 - If a tool fails, record the failure reason. Do not fill the gap.
 - If `competitor-intel` tools are missing, stop and report that. Do not collect another way.
-- `competitor-intel` is a local stdio server loaded from the global Cursor MCP config. Never call `mcp_auth`. If Cursor shows Sign in or Skip, reload the global MCP. Skip is not a declined login.
+- `competitor-intel` is a local stdio server. Local Cursor and self-hosted workers load it from the global Cursor MCP config. Hosted Cloud Agents do not read that global MCP file. Never call `mcp_auth`. If Cursor shows Sign in or Skip, reload the MCP that this surface actually uses. Skip is not a declined login.
 - Telegram and YouTube collection need `.env` credentials and local sessions. Website, Kick, and public Telegram bot pages can run without those keys.
+- After the human confirms the join, `collect_telegram_channel` uses the research-account session from `ACC*_API_ID`, `ACC*_API_HASH`, `ACC*_PHONE`, and `python scripts/telegram_login.py`. Do not open Telegram in the browser to collect.
+- Do not open `t.me`, `telegram.me`, or `tg://` links in the browser. Those pages can launch the Telegram app.
 - A homepage snapshot is not a complete channel map. Some official social URLs are absent from the website and still exist.
 - Telegram collection needs the research account to already be in the channel or group. Code, MCP, and the agent must not join a Telegram channel or group, and must not import an invite link.
 - Do not scrape Mini App gameplay, cashier, or logged-in screens.
@@ -53,7 +55,7 @@ Run this work in `amazing-soft-dev/marketing`, locally at `E:\1.workspace\1Mine\
 2. If the user named a company, search the web for its official website and social URLs: Telegram channel, Telegram group, Telegram bot, Mini App, X, Instagram, Kick, YouTube, TikTok, Discord.
 3. Call `registry_add_competitor` with every official URL or handle found. Put discovery notes in `notes`, including Discord URLs.
 4. Skip placeholder records such as `sample_competitor`.
-5. Show the human the full link list first: website, Telegram channels, Telegram groups, Telegram bots, Mini Apps, X, Instagram, Kick, YouTube, TikTok, Discord.
+5. Show the human the website and non-Telegram social URLs. The Telegram join prompt names each channel or group as a handle such as `@channel`. Do not show a Telegram URL in that join prompt.
 6. Mark which Telegram channels and groups the human must join with the research account.
 7. Stop and wait. Do not collect Telegram posts yet.
 8. The human joins those channels and groups manually, then says they are joined.

@@ -20,8 +20,11 @@ Use this skill for competitor research in `amazing-soft-dev/marketing` or the lo
 - Do not invent views, reactions, forwards, growth, revenue, or FTD.
 - If a tool fails, record the failure reason. Do not fill the gap.
 - If `competitor-intel` tools are missing, stop. A cloud Project on another repository cannot collect this evidence.
-- `competitor-intel` is a local stdio server from the global Cursor MCP config. Never call `mcp_auth`. If Cursor shows Sign in or Skip, reload the global MCP. Skip is not a declined login.
+- `competitor-intel` is a local stdio server. Local Cursor and self-hosted workers load it from the global Cursor MCP config. Hosted Cloud Agents do not read that global MCP file. Never call `mcp_auth`. If Cursor shows Sign in or Skip, reload the MCP that this surface actually uses. Skip is not a declined login.
 - Telegram and YouTube collection need `.env` credentials.
+- After the human confirms the join, Telegram collection uses the research-account session. Do not open Telegram in the browser to collect.
+- Do not open `t.me`, `telegram.me`, or `tg://` links in the browser. Those pages can launch the Telegram app.
+- The Telegram join prompt names each channel or group as a handle such as `@channel`. Do not show a Telegram URL in that join prompt.
 - A homepage snapshot is not a complete channel map. Search for official social URLs even when the website omits them.
 - Code, MCP, and the agent must not join a Telegram channel or group, and must not import an invite link.
 - Do not scrape Mini App UI. Mini App users per day stay `not_public` unless a collected public page states that number.
@@ -30,7 +33,7 @@ Use this skill for competitor research in `amazing-soft-dev/marketing` or the lo
 
 ### Step 1. Find links, then wait for the human Telegram join
 
-1. Follow the `collect-competitor` skill through URL discovery, registration, and the human-facing link list.
+1. Follow the `collect-competitor` skill through URL discovery, registration, and the human-facing join prompt.
 2. Stop and wait. Do not collect Telegram posts yet.
 3. Continue only after the human says the Telegram channels and groups are joined.
 

@@ -9,7 +9,9 @@ This workspace is a local research system. The agent finds official channel URLs
 
 - Use web search to find a company's official website and social URLs, partner names, event names, and bot or Mini App URLs.
 - Use web search and fetch for Result online research. Save each source with `save_evidence` as `webres_<slug>`, then cite that `evidence_id`.
-- Step 1 registers those URLs, shows the full link list, and waits for the human to join Telegram channels and groups with the research account.
+- Step 1 registers those URLs, shows the website and non-Telegram social URLs, and waits for the human to join Telegram channels and groups with the research account.
+- The Telegram join prompt names each channel or group as a handle such as `@channel`. Do not show a Telegram URL in that join prompt.
+- Do not open `t.me`, `telegram.me`, or `tg://` links in the browser. Those pages can launch the Telegram app.
 - Step 2 starts only after the human confirms those joins.
 - Collect Telegram, website, Kick, YouTube, Instagram, TikTok, and public bot or Mini App pages with `competitor-intel` MCP tools.
 - For X, browse official pages, save visible facts with `save_evidence`, then analyze that stored record.
@@ -17,7 +19,7 @@ This workspace is a local research system. The agent finds official channel URLs
 - Do not take collector metrics such as views, followers, or growth from search results.
 - Result may include third-party deposit, funding, and marketing claims when each claim cites saved web evidence.
 - If those MCP tools are missing, stop and say so.
-- `competitor-intel` is a local stdio server from the global Cursor MCP config. Never call `mcp_auth`. If Cursor shows Sign in or Skip, reload the global MCP. Skip is not a declined login.
+- `competitor-intel` is a local stdio server. Local Cursor and self-hosted workers load it from the global Cursor MCP config. Hosted Cloud Agents do not read that global MCP file. Never call `mcp_auth`. If Cursor shows Sign in or Skip, reload the MCP that this surface actually uses. Skip is not a declined login.
 - `.env` is required for Telegram and YouTube collectors.
 - A homepage snapshot is not a complete channel map.
 - Code, MCP, and the agent must not join a Telegram channel or group.

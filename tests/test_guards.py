@@ -201,6 +201,131 @@ def test_T96_example_global_mcp_config_is_stdio_without_auth():
     _assert_stdio_competitor_intel(json.loads(example.read_text(encoding="utf-8")))
 
 
+CLOUD_LOCAL_PATHS = (
+    ROOT / "AGENTS.md",
+    ROOT / ".cursor" / "rules" / "research-lead.mdc",
+    ROOT / ".cursor" / "skills" / "research-lead" / "SKILL.md",
+    ROOT / ".cursor" / "skills" / "collect-competitor" / "SKILL.md",
+    ROOT / "skills" / "collect-competitor.md",
+)
+
+
+def test_T97_repo_still_has_no_project_mcp_json():
+    assert not (ROOT / ".cursor" / "mcp.json").exists()
+
+
+def test_T98_readme_separates_local_global_mcp_from_hosted_cloud():
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    lowered = readme.lower()
+    assert r"C:\Users\Pirate\.cursor\mcp.json" in readme
+    assert "self-hosted" in lowered
+    assert "hosted cloud agents do not read" in lowered
+    assert "mcp/cursor-cloud.example.json" in readme
+    assert ".cursor/mcp.json" not in readme
+
+
+def test_T99_cloud_mcp_example_is_portable_stdio_without_auth():
+    import json
+
+    example = ROOT / "mcp" / "cursor-cloud.example.json"
+    raw = example.read_text(encoding="utf-8")
+    assert "C:\\" not in raw
+    assert "E:\\" not in raw
+    config = json.loads(raw)
+    _assert_stdio_competitor_intel(config)
+    server = config["mcpServers"]["competitor-intel"]
+    assert server["command"] == "python3"
+    assert "mcp/server.py" in server["args"]
+
+
+def test_T100_research_docs_explain_hosted_cloud_mcp_and_forbid_signin():
+    for path in CLOUD_LOCAL_PATHS:
+        text = path.read_text(encoding="utf-8")
+        lowered = text.lower()
+        assert "hosted cloud agents do not read" in lowered, path
+        assert "mcp_auth" in text, path
+        assert "never call" in lowered or "do not call" in lowered, path
+        assert "skip is not a declined login" in lowered, path
+
+
+def test_T101_user_level_cursor_skills_match_cloud_local_mcp_rule():
+    user_root = Path.home() / ".cursor" / "skills"
+    pairs = [
+        (ROOT / ".cursor" / "skills" / "research-lead" / "SKILL.md", user_root / "research-lead" / "SKILL.md"),
+        (ROOT / ".cursor" / "skills" / "collect-competitor" / "SKILL.md", user_root / "collect-competitor" / "SKILL.md"),
+        (ROOT / "skills" / "collect-competitor.md", user_root / "research-lead" / "collect-competitor.md"),
+    ]
+    missing = [str(user_path) for _, user_path in pairs if not user_path.exists()]
+    if missing:
+        pytest.skip("user-level Cursor skills are not installed on this machine")
+    for repo_path, user_path in pairs:
+        user_text = user_path.read_text(encoding="utf-8")
+        assert "hosted cloud agents do not read" in user_text.lower()
+        assert repo_path.read_text(encoding="utf-8") == user_text
+
+
+TELEGRAM_JOIN_PATHS = (
+    ROOT / "AGENTS.md",
+    ROOT / ".cursor" / "rules" / "research-lead.mdc",
+    ROOT / ".cursor" / "skills" / "research-lead" / "SKILL.md",
+    ROOT / ".cursor" / "skills" / "collect-competitor" / "SKILL.md",
+    ROOT / "skills" / "collect-competitor.md",
+)
+
+
+def test_T102_research_docs_forbid_opening_telegram_links_in_the_browser():
+    for path in TELEGRAM_JOIN_PATHS:
+        text = path.read_text(encoding="utf-8")
+        lowered = text.lower()
+        assert "do not open" in lowered, path
+        assert "t.me" in lowered, path
+        assert "tg://" in lowered, path
+        assert "browser" in lowered, path
+
+
+def test_T103_join_prompt_uses_telegram_handles_not_urls():
+    for path in TELEGRAM_JOIN_PATHS:
+        text = path.read_text(encoding="utf-8")
+        lowered = text.lower()
+        assert "join prompt" in lowered, path
+        assert "@channel" in lowered or "@duelcasinorus" in lowered, path
+        assert "telegram url" in lowered, path
+        assert "handle" in lowered, path
+
+
+def test_T104_telegram_collection_uses_research_account_credentials():
+    paths = (
+        ROOT / "README.md",
+        ROOT / "AGENTS.md",
+        ROOT / ".cursor" / "skills" / "collect-competitor" / "SKILL.md",
+        ROOT / "skills" / "collect-competitor.md",
+    )
+    for path in paths:
+        text = path.read_text(encoding="utf-8")
+        lowered = text.lower()
+        assert "api_id" in lowered or "api id" in lowered, path
+        assert "api_hash" in lowered or "api hash" in lowered, path
+        assert "phone" in lowered, path
+        assert "session" in lowered, path
+        assert "telegram_login.py" in text, path
+
+
+def test_T105_user_level_cursor_skills_match_telegram_join_handle_rule():
+    user_root = Path.home() / ".cursor" / "skills"
+    pairs = [
+        (ROOT / ".cursor" / "skills" / "research-lead" / "SKILL.md", user_root / "research-lead" / "SKILL.md"),
+        (ROOT / ".cursor" / "skills" / "collect-competitor" / "SKILL.md", user_root / "collect-competitor" / "SKILL.md"),
+        (ROOT / "skills" / "collect-competitor.md", user_root / "research-lead" / "collect-competitor.md"),
+    ]
+    missing = [str(user_path) for _, user_path in pairs if not user_path.exists()]
+    if missing:
+        pytest.skip("user-level Cursor skills are not installed on this machine")
+    for repo_path, user_path in pairs:
+        user_text = user_path.read_text(encoding="utf-8")
+        assert "join prompt" in user_text.lower()
+        assert repo_path.read_text(encoding="utf-8") == user_text
+
+
 def test_T48_mcp_tool_names_match_dispatch_table():
     source = (ROOT / "mcp" / "server.py").read_text(encoding="utf-8")
     tree = ast.parse(source)

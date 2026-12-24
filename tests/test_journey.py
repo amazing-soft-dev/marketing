@@ -90,3 +90,30 @@ def test_T41_fixture_journey_builds_and_validates_report(store):
         assert heading in report_text
     assert "Mini App" in report_text
     assert "users_per_day" in report_text
+
+
+def test_T83_result_placeholder_asks_for_online_research_marketing_value(store):
+    call_tool(
+        "registry_add_competitor",
+        {
+            "record": {
+                "id": "samplechannel",
+                "name": "Sample",
+                "telegram": ["samplechannel"],
+                "notes": "",
+            }
+        },
+    )
+    call_tool("save_evidence", {"evidence_id": "tg_samplechannel", "payload": FIXTURE})
+    call_tool("extract_offers", {"evidence_id": "tg_samplechannel"})
+    call_tool("compute_channel_metrics", {"evidence_id": "tg_samplechannel"})
+    report = call_tool("build_competitor_report")
+    report_path = (report.get("data") or {}).get("report_path")
+    report_text = Path(report_path).read_text(encoding="utf-8")
+    result_section = report_text.split("## 15. Result", 1)[1]
+    lowered = result_section.lower()
+    assert "## 15. Result" in report_text
+    assert "online research" in lowered
+    assert "marketing value" in lowered
+    assert "webres_" in lowered or "saved web" in lowered
+    assert "summary of earlier sections" not in lowered

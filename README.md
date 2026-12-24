@@ -56,6 +56,7 @@ pytest
 - Do not invent revenue, FTD, or missing metrics.
 - Prefer views, reactions, forwards, and growth over post counts.
 - Use web search to find official channel URLs, partner names, event names, and bot or Mini App URLs. Collect Telegram, website, Kick, and YouTube metrics with the scripts.
+- Write Result from online research about marketing value. Save each web source with `save_evidence` as `webres_<slug>`, then cite that `evidence_id`.
 - Research has two steps. Step 1 shows the full link list and waits for the human to join Telegram channels and groups. Step 2 collects after those joins.
 - X has no collector. Browse official X pages and save visible facts with `save_evidence`.
 - Collect public Telegram bot or Mini App pages with `collect_telegram_bot`. Do not scrape Mini App UI. Users per day stay `not_public` unless a collected public page states that number.

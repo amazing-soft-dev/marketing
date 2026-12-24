@@ -20,6 +20,7 @@ Run this work in `amazing-soft-dev/marketing`, locally at `E:\1.workspace\1Mine\
 - Do not invent views, reactions, forwards, growth, revenue, or FTD.
 - If a tool fails, record the failure reason. Do not fill the gap.
 - If `competitor-intel` tools are missing, stop and report that. Do not collect another way.
+- `competitor-intel` is a local stdio server loaded from the global Cursor MCP config. Never call `mcp_auth`. If Cursor shows Sign in or Skip, reload the global MCP. Skip is not a declined login.
 - Telegram and YouTube collection need `.env` credentials and local sessions. Website, Kick, and public Telegram bot pages can run without those keys.
 - A homepage snapshot is not a complete channel map. Some official social URLs are absent from the website and still exist.
 - Telegram collection needs the research account to already be in the channel or group. Code, MCP, and the agent must not join a Telegram channel or group, and must not import an invite link.

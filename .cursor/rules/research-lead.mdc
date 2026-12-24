@@ -17,6 +17,7 @@ This workspace is a local research system. The agent finds official channel URLs
 - Do not take collector metrics such as views, followers, or growth from search results.
 - Result may include third-party deposit, funding, and marketing claims when each claim cites saved web evidence.
 - If those MCP tools are missing, stop and say so.
+- `competitor-intel` is a local stdio server from the global Cursor MCP config. Never call `mcp_auth`. If Cursor shows Sign in or Skip, reload the global MCP. Skip is not a declined login.
 - `.env` is required for Telegram and YouTube collectors.
 - A homepage snapshot is not a complete channel map.
 - Code, MCP, and the agent must not join a Telegram channel or group.

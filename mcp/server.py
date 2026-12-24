@@ -40,9 +40,9 @@ def collect_telegram_channel(channel: str, limit: int = 200) -> str:
 
 
 @mcp.tool()
-def collect_x_account(handle: str, max_posts: int = 50) -> str:
-    """Collect public X posts and public_metrics for one handle."""
-    return _dump(call_tool("collect_x_account", {"handle": handle, "max_posts": max_posts}))
+def collect_telegram_bot(handle: str) -> str:
+    """Collect a public Telegram bot or Mini App landing page and any visible user count."""
+    return _dump(call_tool("collect_telegram_bot", {"handle": handle}))
 
 
 @mcp.tool()
@@ -55,6 +55,12 @@ def collect_website(url: str) -> str:
 def collect_social_profile(platform: str, handle: str) -> str:
     """Collect a public YouTube, Kick, Instagram, or TikTok profile."""
     return _dump(call_tool("collect_social_profile", {"platform": platform, "handle": handle}))
+
+
+@mcp.tool()
+def collect_post_media(evidence_id: str, post_id: str, asset: str = "thumbnail") -> str:
+    """Download a stored post thumbnail, or a video after the thumbnail exists."""
+    return _dump(call_tool("collect_post_media", {"evidence_id": evidence_id, "post_id": post_id, "asset": asset}))
 
 
 @mcp.tool()

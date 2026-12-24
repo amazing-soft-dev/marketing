@@ -13,6 +13,20 @@ def test_extract_from_text_reads_code_and_bonus():
     assert result["wagering_status"] == "not_stated"
 
 
+def test_cadence_from_posts_counts_calendar_and_posting_days():
+    from intel.metrics import cadence_from_posts
+
+    cadence = cadence_from_posts(
+        [
+            {"id": 1, "date": "2026-12-20T10:00:00Z"},
+            {"id": 2, "date": "2026-12-22T09:00:00Z"},
+        ]
+    )
+    assert cadence["posting_days"] == 2
+    assert cadence["posts_per_calendar_day"] == 2 / 3
+    assert cadence["posts_per_posting_day"] == 1.0
+
+
 def test_compute_from_posts_uses_views_and_reactions():
     posts = [
         {"views": 2000, "forwards": 40, "reactions_total": 80, "replies": 10, "content_type": "promo"},

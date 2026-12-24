@@ -6,6 +6,23 @@ from datetime import datetime, timezone
 from typing import Any
 
 REACTION_WINDOWS_HOURS = (1, 24, 72)
+MEDIA_BACKFILL_KEYS = (
+    "media_type",
+    "duration_seconds",
+    "preview_url",
+    "post_url",
+    "media_missing",
+    "description",
+    "video_url",
+)
+
+
+def _backfill_media(existing: dict[str, Any], fresh: dict[str, Any]) -> dict[str, Any]:
+    updated = dict(existing)
+    for key in MEDIA_BACKFILL_KEYS:
+        if key in fresh:
+            updated[key] = fresh[key]
+    return updated
 
 
 def parse_time(value: str | None) -> datetime | None:
@@ -84,7 +101,7 @@ def merge_posts(
         recorded = [item.get("window_hours") for item in existing.get("reaction_snapshots") or [] if item.get("window_hours") is not None]
         window = due_reaction_window(published_at, collected_at, recorded)
         if window is None:
-            merged[post_id] = existing
+            merged[post_id] = _backfill_media(existing, fresh)
             continue
         updated = dict(existing)
         updated.update(fresh)

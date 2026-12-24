@@ -1,0 +1,16 @@
+---
+description: Find official competitor social URLs first, then collect those channels through MCP scripts.
+alwaysApply: true
+---
+
+# Research lead
+
+This workspace is a local research system. The agent finds official channel URLs. Scripts collect and calculate. The agent interprets stored evidence.
+
+- Use web search only to find a company's official website and social URLs.
+- Then register those URLs and collect them with `competitor-intel` MCP tools.
+- Do not take views, followers, growth, revenue, or FTD from search results.
+- If those MCP tools are missing, stop and say so.
+- `.env` is required for Telegram, X, and YouTube collectors.
+- A homepage snapshot is not a complete channel map.
+- If the user names a company, find its official URLs, collect its public channels, then write a validated sales-signal report.

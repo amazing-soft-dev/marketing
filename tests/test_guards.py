@@ -118,6 +118,89 @@ def test_T89_mcp_tool_names_still_match_dispatch_table():
     assert "collect_x_account" not in mcp_names
 
 
+def test_T90_repo_does_not_register_a_second_competitor_intel_server():
+    project_mcp = ROOT / ".cursor" / "mcp.json"
+    assert not project_mcp.exists()
+
+
+NO_SIGNIN_PATHS = (
+    ROOT / "AGENTS.md",
+    ROOT / ".cursor" / "rules" / "research-lead.mdc",
+    ROOT / ".cursor" / "skills" / "research-lead" / "SKILL.md",
+)
+
+
+def test_T91_readme_points_only_to_the_global_mcp_and_rejects_signin():
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert r"C:\Users\Pirate\.cursor\mcp.json" in readme
+    assert "no account sign-in" in readme.lower() or "no sign-in" in readme.lower()
+    assert "mcp_auth" in readme
+    assert ".cursor/mcp.json" not in readme
+    assert "${workspaceFolder}" not in readme
+
+
+def test_T92_research_docs_forbid_mcp_auth_and_declined_login():
+    for path in NO_SIGNIN_PATHS:
+        text = path.read_text(encoding="utf-8")
+        lowered = text.lower()
+        assert "mcp_auth" in text, path
+        assert "never call" in lowered or "do not call" in lowered, path
+        assert "skip is not a declined login" in lowered, path
+
+
+def test_T93_collect_competitor_skills_forbid_mcp_auth():
+    paths = [
+        ROOT / ".cursor" / "skills" / "collect-competitor" / "SKILL.md",
+        ROOT / "skills" / "collect-competitor.md",
+    ]
+    for path in paths:
+        text = path.read_text(encoding="utf-8")
+        lowered = text.lower()
+        assert "mcp_auth" in text, path
+        assert "do not call" in lowered or "never call" in lowered, path
+        assert "global" in lowered, path
+
+
+def test_T94_user_level_cursor_skills_forbid_mcp_auth():
+    user_root = Path.home() / ".cursor" / "skills"
+    pairs = [
+        (ROOT / ".cursor" / "skills" / "research-lead" / "SKILL.md", user_root / "research-lead" / "SKILL.md"),
+        (ROOT / ".cursor" / "skills" / "collect-competitor" / "SKILL.md", user_root / "collect-competitor" / "SKILL.md"),
+        (ROOT / "skills" / "collect-competitor.md", user_root / "research-lead" / "collect-competitor.md"),
+    ]
+    missing = [str(user_path) for _, user_path in pairs if not user_path.exists()]
+    if missing:
+        pytest.skip("user-level Cursor skills are not installed on this machine")
+    for repo_path, user_path in pairs:
+        user_text = user_path.read_text(encoding="utf-8")
+        assert "mcp_auth" in user_text
+        assert repo_path.read_text(encoding="utf-8") == user_text
+
+
+def _assert_stdio_competitor_intel(config: dict) -> None:
+    server = config["mcpServers"]["competitor-intel"]
+    assert "command" in server
+    assert "url" not in server
+    assert "auth" not in server
+    assert "oauth" not in server
+
+
+def test_T95_global_user_mcp_registers_stdio_competitor_intel():
+    user_mcp = Path.home() / ".cursor" / "mcp.json"
+    if not user_mcp.exists():
+        pytest.skip("global Cursor mcp.json is not installed on this machine")
+    import json
+
+    _assert_stdio_competitor_intel(json.loads(user_mcp.read_text(encoding="utf-8-sig")))
+
+
+def test_T96_example_global_mcp_config_is_stdio_without_auth():
+    import json
+
+    example = ROOT / "mcp" / "cursor-global.example.json"
+    _assert_stdio_competitor_intel(json.loads(example.read_text(encoding="utf-8")))
+
+
 def test_T48_mcp_tool_names_match_dispatch_table():
     source = (ROOT / "mcp" / "server.py").read_text(encoding="utf-8")
     tree = ast.parse(source)

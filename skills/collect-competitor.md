@@ -1,5 +1,7 @@
 # /collect-competitor
 
+If `competitor-intel` tools are missing, stop. This local stdio server loads from the global Cursor MCP config. Never call `mcp_auth`. If Cursor shows Sign in or Skip, ask to reload the global MCP. Skip is not a declined login.
+
 ## Step 1. Find links, then wait
 
 1. Call `registry_list_competitors`.

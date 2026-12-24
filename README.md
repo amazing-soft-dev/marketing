@@ -30,15 +30,15 @@ python scripts/telegram_login.py
 
 ## MCP
 
-`competitor-intel` is defined in `.cursor/mcp.json`. Customize → New MCP Server writes `C:\Users\Pirate\.cursor\mcp.json`, which is the global desktop list. That global list is not the Cloud Project MCP list.
+`competitor-intel` is a local stdio server. Register it once in the global Cursor MCP file `C:\Users\Pirate\.cursor\mcp.json`. Copy `mcp/cursor-global.example.json` into that file, then reload Cursor. Do not register a second copy in this workspace. Two copies make Cursor load the same server twice.
 
-This is a local stdio server. It has no account sign-in. If Cursor shows Connect or Sign in, enable or approve `competitor-intel` instead.
+This server has no account sign-in and no website login. Never call `mcp_auth`. If Cursor shows Sign in or Skip, tool discovery failed. Skip is not a declined login. Reload the global MCP instead of signing in.
 
 ```text
-python3 -u mcp/server.py
+python -u mcp/server.py
 ```
 
-The project MCP config uses `${workspaceFolder}` so a cloned `amazing-soft-dev/marketing` workspace can start the same server. Cloud collection still needs `.env` secrets in the Cloud Agents dashboard. Telegram sessions are local files and are not in git. Hosted Cloud Agents do not read `~/.cursor/mcp.json`.
+Cloud collection still needs `.env` secrets in the Cloud Agents dashboard. Telegram sessions are local files and are not in git.
 
 Read `AGENTS.md` before running the research lead.
 

@@ -2,7 +2,10 @@
   "mcpServers": {
     "competitor-intel": {
       "command": "C:\\Users\\Pirate\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
-      "args": ["-u", "E:\\1.workspace\\1Mine\\marketing\\mcp\\server.py"],
+      "args": [
+        "-u",
+        "E:\\1.workspace\\1Mine\\marketing\\mcp\\server.py"
+      ],
       "cwd": "E:\\1.workspace\\1Mine\\marketing",
       "env": {
         "PYTHONPATH": "E:\\1.workspace\\1Mine\\marketing"

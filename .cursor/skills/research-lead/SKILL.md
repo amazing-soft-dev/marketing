@@ -20,6 +20,7 @@ Use this skill for competitor research in `amazing-soft-dev/marketing` or the lo
 - Do not invent views, reactions, forwards, growth, revenue, or FTD.
 - If a tool fails, record the failure reason. Do not fill the gap.
 - If `competitor-intel` tools are missing, stop. A cloud Project on another repository cannot collect this evidence.
+- `competitor-intel` is a local stdio server from the global Cursor MCP config. Never call `mcp_auth`. If Cursor shows Sign in or Skip, reload the global MCP. Skip is not a declined login.
 - Telegram and YouTube collection need `.env` credentials.
 - A homepage snapshot is not a complete channel map. Search for official social URLs even when the website omits them.
 - Code, MCP, and the agent must not join a Telegram channel or group, and must not import an invite link.

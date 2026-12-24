@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from statistics import mean
 from typing import Any
 
@@ -101,6 +102,51 @@ def growth_from_snapshots(snapshots: list[dict[str, Any]], days: int) -> float |
     return (latest - earlier) / earlier
 
 
+def _post_time(post: dict[str, Any]):
+    return parse_time(str(post.get("date") or post.get("created_at") or post.get("published_at") or ""))
+
+
+def cadence_from_posts(posts: list[dict[str, Any]]) -> dict[str, Any]:
+    times = [stamp for stamp in (_post_time(post) for post in posts) if stamp is not None]
+    empty = {
+        "posts_per_calendar_day": None,
+        "posts_per_posting_day": None,
+        "posting_days": None,
+        "first_post_at": None,
+        "last_post_at": None,
+    }
+    if not times:
+        return empty
+    ordered = sorted(times)
+    posting_days = {stamp.date() for stamp in ordered}
+    span_days = (ordered[-1].date() - ordered[0].date()).days + 1
+    return {
+        "posts_per_calendar_day": (len(times) / span_days) if span_days else None,
+        "posts_per_posting_day": (len(times) / len(posting_days)) if posting_days else None,
+        "posting_days": len(posting_days),
+        "first_post_at": ordered[0].isoformat(),
+        "last_post_at": ordered[-1].isoformat(),
+    }
+
+
+def media_type_counts(posts: list[dict[str, Any]]) -> dict[str, int]:
+    counts: Counter[str] = Counter()
+    for post in posts:
+        counts[str(post.get("media_type") or "unknown")] += 1
+    return dict(counts)
+
+
+def top_posts(posts: list[dict[str, Any]], field: str, limit: int = 5) -> list[dict[str, Any]]:
+    ranked = []
+    for post in posts:
+        value = _num(post.get(field))
+        if value is None:
+            continue
+        ranked.append({"id": post.get("id"), field: value})
+    ranked.sort(key=lambda item: item[field], reverse=True)
+    return ranked[:limit]
+
+
 def compute_channel_metrics(evidence_id: str) -> dict[str, Any]:
     record = load_evidence(evidence_id)
     if record is None:
@@ -118,9 +164,19 @@ def compute_channel_metrics(evidence_id: str) -> dict[str, Any]:
     snapshots = data.get("audience_snapshots") or []
     metrics["growth_7d"] = growth_from_snapshots(snapshots, 7)
     metrics["growth_30d"] = growth_from_snapshots(snapshots, 30)
+    cadence = cadence_from_posts(posts)
+    metrics.update(cadence)
+    metrics["media_type_counts"] = media_type_counts(posts)
+    metrics["top_by_views"] = top_posts(posts, "views")
+    metrics["top_by_reactions"] = top_posts(posts, "reactions_total")
+    metrics["top_by_forwards"] = top_posts(posts, "forwards")
+    metrics["top_by_likes"] = top_posts(posts, "likes")
+    metrics["top_by_reposts"] = top_posts(posts, "reposts")
     missing = []
     if metrics["avg_views"] is None:
         missing.append(missing_field("avg_views", "not_available"))
+    if metrics["posts_per_calendar_day"] is None:
+        missing.append(missing_field("posts_per_calendar_day", "not_available"))
     if metrics["growth_7d"] is None:
         missing.append(missing_field("growth_7d", "insufficient_snapshots"))
     if metrics["growth_30d"] is None:

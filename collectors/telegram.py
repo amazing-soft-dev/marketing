@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 from typing import Any
 
+from collectors.media_meta import telegram_media_fields
 from intel.config import telegram_accounts
 from intel.evidence import load_evidence, save_evidence
 from intel.offers import extract_from_text
@@ -77,25 +78,25 @@ async def _collect_with_account(account: dict[str, Any], channel: str, limit: in
         except Exception:
             subscribers = getattr(entity, "participants_count", None)
 
+        username = getattr(entity, "username", None) or channel
         posts: list[dict[str, Any]] = []
         async for message in client.iter_messages(entity, limit=limit):
             text = message.message or ""
             extracted = extract_from_text(text)
-            posts.append(
-                {
-                    "id": message.id,
-                    "date": message.date.replace(microsecond=0).isoformat() if message.date else None,
-                    "text": text,
-                    "views": getattr(message, "views", None),
-                    "forwards": getattr(message, "forwards", None),
-                    "reactions_total": _reaction_total(message),
-                    "replies": getattr(getattr(message, "replies", None), "replies", None),
-                    "links": extracted["urls"],
-                    "promo_codes": extracted["promo_codes"],
-                    "fwd_from": str(getattr(getattr(message, "fwd_from", None), "from_name", None) or "") or None,
-                }
-            )
-        username = getattr(entity, "username", None) or channel
+            post = {
+                "id": message.id,
+                "date": message.date.replace(microsecond=0).isoformat() if message.date else None,
+                "text": text,
+                "views": getattr(message, "views", None),
+                "forwards": getattr(message, "forwards", None),
+                "reactions_total": _reaction_total(message),
+                "replies": getattr(getattr(message, "replies", None), "replies", None),
+                "links": extracted["urls"],
+                "promo_codes": extracted["promo_codes"],
+                "fwd_from": str(getattr(getattr(message, "fwd_from", None), "from_name", None) or "") or None,
+            }
+            post.update(telegram_media_fields(message, str(username)))
+            posts.append(post)
         evidence_id = f"tg_{str(username).lower()}"
         collected_at = utc_now()
         previous = load_evidence(evidence_id) or {}

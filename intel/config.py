@@ -24,11 +24,6 @@ def http_timeout() -> float:
         return 20.0
 
 
-def x_bearer_token() -> str | None:
-    token = os.getenv("X_BEARER_TOKEN", "").strip()
-    return token or None
-
-
 def youtube_api_key() -> str | None:
     key = os.getenv("YOUTUBE_API_KEY", "").strip()
     return key or None

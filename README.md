@@ -20,7 +20,7 @@ ACC1_API_HASH=
 ACC1_PHONE=
 ```
 
-Telethon stores `sessions/<ACC1_SESSION_NAME>.session` and `sessions/<ACC1_SESSION_NAME>.session-journal`. Add `ACC2_*` for another account. Optionally set `X_BEARER_TOKEN` and `YOUTUBE_API_KEY`.
+Telethon stores `sessions/<ACC1_SESSION_NAME>.session` and `sessions/<ACC1_SESSION_NAME>.session-journal`. Add `ACC2_*` for another account. Optionally set `YOUTUBE_API_KEY`. X has no collector. The agent browses official X pages and saves visible facts with `save_evidence`. Telegram collection needs the research account to already be in the channel or group. Collectors do not join chats.
 
 Create Telegram sessions once:
 
@@ -30,15 +30,15 @@ python scripts/telegram_login.py
 
 ## MCP
 
-Run Research-Lead in this local folder. A cloud Project attached to another repository cannot see these collectors, `.env`, or Telegram sessions.
-
-Point the agent host at the venv interpreter and the absolute server path. Some hosts start MCP from a different working directory, so a relative `mcp/server.py` path will fail.
+`competitor-intel` is defined in `.cursor/mcp.json`. Customize → New MCP Server writes `C:\Users\Pirate\.cursor\mcp.json`, which is the global desktop list. That global list is not the Cloud Project MCP list.
 
 This is a local stdio server. It has no account sign-in. If Cursor shows Connect or Sign in, enable or approve `competitor-intel` instead.
 
 ```text
-C:\Users\Pirate\AppData\Local\Python\pythoncore-3.14-64\python.exe -u E:\1.workspace\1Mine\marketing\mcp\server.py
+python3 -u mcp/server.py
 ```
+
+The project MCP config uses `${workspaceFolder}` so a cloned `amazing-soft-dev/marketing` workspace can start the same server. Cloud collection still needs `.env` secrets in the Cloud Agents dashboard. Telegram sessions are local files and are not in git. Hosted Cloud Agents do not read `~/.cursor/mcp.json`.
 
 Read `AGENTS.md` before running the research lead.
 
@@ -55,5 +55,9 @@ pytest
 
 - Do not invent revenue, FTD, or missing metrics.
 - Prefer views, reactions, forwards, and growth over post counts.
-- Use web search only to find official channel URLs. Collect metrics with the scripts.
+- Use web search to find official channel URLs, partner names, event names, and bot or Mini App URLs. Collect Telegram, website, Kick, and YouTube metrics with the scripts.
+- Research has two steps. Step 1 shows the full link list and waits for the human to join Telegram channels and groups. Step 2 collects after those joins.
+- X has no collector. Browse official X pages and save visible facts with `save_evidence`.
+- Collect public Telegram bot or Mini App pages with `collect_telegram_bot`. Do not scrape Mini App UI. Users per day stay `not_public` unless a collected public page states that number.
+- Channel collectors store media metadata. Use `collect_post_media` for a top post thumbnail, then for the video only when caption plus thumbnail cannot classify a high-signal post.
 - Keep `.env` and `sessions/` out of git.

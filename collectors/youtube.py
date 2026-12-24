@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import httpx
 
+from collectors.media_meta import youtube_media_fields
 from intel.config import http_timeout, youtube_api_key
 from intel.evidence import load_evidence, save_evidence
 from intel.schema import envelope, missing_field, utc_now
@@ -65,23 +66,23 @@ def collect_youtube(handle_or_id: str, max_videos: int = 20) -> dict:
     if video_ids:
         videos_resp = httpx.get(
             f"{API}/videos",
-            params={"part": "snippet,statistics", "id": ",".join(video_ids), "key": key},
+            params={"part": "snippet,statistics,contentDetails", "id": ",".join(video_ids), "key": key},
             timeout=http_timeout(),
         )
         if videos_resp.status_code < 400:
             for video in (videos_resp.json() or {}).get("items") or []:
                 vstats = video.get("statistics") or {}
                 snippet = video.get("snippet") or {}
-                posts.append(
-                    {
-                        "id": video.get("id"),
-                        "text": snippet.get("title"),
-                        "created_at": snippet.get("publishedAt"),
-                        "views": int(vstats["viewCount"]) if vstats.get("viewCount") else None,
-                        "likes": int(vstats["likeCount"]) if vstats.get("likeCount") else None,
-                        "comments": int(vstats["commentCount"]) if vstats.get("commentCount") else None,
-                    }
-                )
+                post = {
+                    "id": video.get("id"),
+                    "text": snippet.get("title"),
+                    "created_at": snippet.get("publishedAt"),
+                    "views": int(vstats["viewCount"]) if vstats.get("viewCount") else None,
+                    "likes": int(vstats["likeCount"]) if vstats.get("likeCount") else None,
+                    "comments": int(vstats["commentCount"]) if vstats.get("commentCount") else None,
+                }
+                post.update(youtube_media_fields(video))
+                posts.append(post)
     handle = (channel.get("snippet") or {}).get("customUrl") or target
     evidence_id = f"yt_{str(handle).lstrip('@').lower()}"
     collected_at = utc_now()

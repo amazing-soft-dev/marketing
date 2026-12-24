@@ -4,10 +4,11 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
+from collectors.media import collect_post_media
 from collectors.social import collect_social_profile
 from collectors.telegram import collect_telegram_channel
+from collectors.telegram_bot import collect_telegram_bot
 from collectors.website import collect_website
-from collectors.x import collect_x_account
 from intel.compare import compare_competitors
 from intel.evidence import get_evidence, save_evidence
 from intel.metrics import compute_channel_metrics
@@ -25,9 +26,10 @@ TOOLS: dict[str, Callable[..., dict[str, Any]]] = {
     "registry_add_competitor": add_competitor,
     "registry_list_competitors": list_competitors,
     "collect_telegram_channel": collect_telegram_channel,
-    "collect_x_account": collect_x_account,
+    "collect_telegram_bot": collect_telegram_bot,
     "collect_website": collect_website,
     "collect_social_profile": collect_social_profile,
+    "collect_post_media": collect_post_media,
     "extract_offers": extract_offers,
     "compute_channel_metrics": compute_channel_metrics,
     "save_evidence": _save_evidence_tool,

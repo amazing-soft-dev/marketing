@@ -1,42 +1,55 @@
 ---
 name: research-lead
-description: Runs the competitor research lead workflow for the marketing project. Finds official social URLs, collects those channels through competitor-intel MCP tools, analyzes engagement, and writes a sales-signal report. Use when the user asks to research competitors, run Research-Lead, collect competitor channels, or write a competitor sales-signal report.
+description: Runs the competitor research lead workflow for the marketing project. Finds official social URLs, waits for the human Telegram join, collects those channels through competitor-intel MCP tools, analyzes engagement, and writes a sales-signal report. Use when the user asks to research competitors, run Research-Lead, collect competitor channels, or write a competitor sales-signal report.
 ---
 
 # Research Lead
 
-Use this skill for competitor research in `E:\1.workspace\1Mine\marketing`.
+Use this skill for competitor research in `amazing-soft-dev/marketing` or the local workspace `E:\1.workspace\1Mine\marketing`.
 
 ## Contract
 
 - The agent finds official channel URLs. Scripts collect and calculate. Interpret stored facts.
-- Use web search and browsing only to find a company's official website and social URLs.
-- After the URLs are registered, use `competitor-intel` MCP tools for collection and metrics.
-- Do not use web search or browsing as a substitute for collectors.
-- Do not take views, reactions, forwards, followers, growth, revenue, or FTD from search snippets.
+- Use web search to find a company's official website and social URLs, partner names, event names, and bot or Mini App URLs.
+- After the URLs are registered, use `competitor-intel` MCP tools for Telegram, website, Kick, YouTube, Instagram, TikTok, and public bot or Mini App collection.
+- For X, browse official pages, save visible facts with `save_evidence`, then analyze that stored record.
+- Search snippets may not supply views, followers, growth, revenue, or FTD.
 - Do not write or edit collector code.
 - Do not invent views, reactions, forwards, growth, revenue, or FTD.
 - If a tool fails, record the failure reason. Do not fill the gap.
 - If `competitor-intel` tools are missing, stop. A cloud Project on another repository cannot collect this evidence.
-- Telegram, X, and YouTube collection need `.env` credentials.
+- Telegram and YouTube collection need `.env` credentials.
 - A homepage snapshot is not a complete channel map. Search for official social URLs even when the website omits them.
+- Code, MCP, and the agent must not join a Telegram channel or group, and must not import an invite link.
+- Do not scrape Mini App UI. Mini App users per day stay `not_public` unless a collected public page states that number.
 
 ## Required sequence
 
-1. Follow the `collect-competitor` skill.
-2. For each collected channel `evidence_id`, follow the `analyze-channel` skill.
-3. Follow the `write-report` skill.
-4. Stop after a validated sales-signal report. Do not write a campaign plan.
+### Step 1. Find links, then wait for the human Telegram join
+
+1. Follow the `collect-competitor` skill through URL discovery, registration, and the human-facing link list.
+2. Stop and wait. Do not collect Telegram posts yet.
+3. Continue only after the human says the Telegram channels and groups are joined.
+
+### Step 2. Research after the joins
+
+1. Finish the `collect-competitor` skill: collect website, Telegram, public bot or Mini App pages, Kick, YouTube, Instagram, and TikTok, then browse and save X.
+2. If Telegram returns `private_or_not_member`, stop and ask the human to join. Do not join in code.
+3. If step 2 finds a new Telegram channel or group, stop again and ask the human to join before collecting it.
+4. For each collected channel `evidence_id`, follow the `analyze-channel` skill.
+5. Follow the `write-report` skill.
+6. Stop after a validated 15-section sales-signal report with a Result section. Do not write a campaign plan.
 
 ## Allowed tools
 
-- Web search and fetch, only to discover official website and social URLs
+- Web search and fetch, to discover official website and social URLs, and to browse official X pages
 - `registry_add_competitor`
 - `registry_list_competitors`
 - `collect_telegram_channel`
-- `collect_x_account`
+- `collect_telegram_bot`
 - `collect_website`
 - `collect_social_profile`
+- `collect_post_media`
 - `extract_offers`
 - `compute_channel_metrics`
 - `save_evidence`

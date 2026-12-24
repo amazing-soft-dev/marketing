@@ -2,12 +2,14 @@
 
 If `competitor-intel` tools are missing, stop. This local stdio server loads from the global Cursor MCP config on local Cursor and self-hosted workers. Hosted Cloud Agents do not read that global MCP file. Never call `mcp_auth`. If Cursor shows Sign in or Skip, ask to reload the MCP that this surface actually uses. Skip is not a declined login.
 
+Do not open `t.me`, `telegram.me`, or `tg://` links in the browser. Those pages can launch the Telegram app. Discover Telegram handles with web search or a public preview fetch. After the human confirms the join, `collect_telegram_channel` uses the research-account session from `ACC*_API_ID`, `ACC*_API_HASH`, `ACC*_PHONE`, and `python scripts/telegram_login.py`.
+
 ## Step 1. Find links, then wait
 
 1. Call `registry_list_competitors`.
 2. If the user named a company, search the web for its official website and social URLs. Look for Telegram channel, Telegram group, Telegram bot, Mini App, X, Instagram, Kick, YouTube, TikTok, and Discord. Do this even if a website is already known. Some official URLs are not linked on the homepage.
 3. Call `registry_add_competitor` with the official website and every handle found. Record discovery sources, Telegram bots, Mini Apps, and Discord URLs in `notes`. Skip placeholder records such as `sample_competitor`.
-4. Show the human the full link list: website, Telegram channels, Telegram groups, Telegram bots, Mini Apps, X, Instagram, Kick, YouTube, TikTok, Discord.
+4. Show the human the website and non-Telegram social URLs. The Telegram join prompt names each channel or group as a handle such as `@channel`. Do not show a Telegram URL in that join prompt.
 5. Mark which Telegram channels and groups the human must join with the research account.
 6. Stop and wait. Do not collect Telegram posts yet. Code, MCP, and the agent must not join a Telegram channel or group, and must not import an invite link.
 
